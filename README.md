@@ -1,1 +1,141 @@
-# Video-download
+# ClipNest
+
+A mobile-friendly web app for saving video and audio from YouTube, Instagram,
+Facebook, TikTok, Telegram, and Pinterest. It is powered by the
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) command-line engine and `ffmpeg`, so
+it needs **no API keys** and makes no calls to paid media APIs.
+
+![Node.js](https://img.shields.io/badge/node-%3E%3D20-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-blue)
+
+## Features
+
+- Paste a link and get a thumbnail, title, description, duration, and uploader.
+- Copy the title or description with one tap.
+- Six video quality rows: **1080p, 720p, 480p, 360p, 240p, 144p**. Unsupported
+  qualities are shown as unavailable, and media without a standard resolution
+  gets a **Source** row.
+- Every available quality has both a **direct stream URL** (copy/open) and a
+  **download** button that merges video + audio into an MP4 on the server.
+- Audio panel with a **direct audio URL** and an **MP3 download**.
+- Responsive, touch-friendly interface that works well on phones.
+- Async download jobs with progress polling and automatic temp-file cleanup.
+- Only URLs from the six supported platforms are accepted, which keeps the
+  yt-dlp process away from internal services.
+
+## Requirements
+
+- Node.js **20 or newer**
+- Python **3.10+** (for yt-dlp)
+- `ffmpeg` and `ffprobe` on `PATH` (merging and audio conversion)
+- `yt-dlp` on `PATH` or at `~/.local/bin/yt-dlp` / `.tools/yt-dlp`
+
+## Quick start
+
+```bash
+git clone https://github.com/7r8e9e8n7a18954-hash/Video-download.git
+cd Video-download
+npm run setup     # installs yt-dlp + ffmpeg when possible, then npm deps
+npm start
+```
+
+Open <http://localhost:3000>. To preview from a phone on the same network, open
+the `Network:` URL printed at startup (for example
+`http://10.0.10.191:3000`).
+
+### Manual setup
+
+If you prefer to install the tools yourself:
+
+```bash
+# Debian / Ubuntu
+sudo apt-get update && sudo apt-get install -y ffmpeg python3 python3-pip
+python3 -m pip install --user -U yt-dlp
+
+# macOS
+brew install ffmpeg yt-dlp
+
+npm install
+npm start
+```
+
+The server searches these locations for yt-dlp, in order: `YTDLP_PATH`,
+`.tools/yt-dlp`, `~/.local/bin/yt-dlp`, `/usr/local/bin/yt-dlp`,
+`/usr/bin/yt-dlp`, `yt-dlp` on `PATH`, then `python3 -m yt_dlp`.
+
+## Configuration
+
+Environment variables are optional. Copy `.env.example` if you want a file, and
+load it with Node's built-in env-file support:
+
+```bash
+node --env-file=.env server.js
+```
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `3000` | HTTP port |
+| `HOST` | `0.0.0.0` | Bind address |
+| `DOWNLOAD_DIR` | `<tmp>/clipnest-downloads` | Temporary download directory |
+| `METADATA_TIMEOUT_MS` | `60000` | Timeout for metadata extraction |
+| `DOWNLOAD_TIMEOUT_MS` | `1200000` | Timeout for a download job |
+| `MAX_ACTIVE_DOWNLOADS` | `2` | Concurrent download jobs |
+| `YTDLP_PATH` | auto-detected | Absolute path to yt-dlp |
+| `YTDLP_COOKIES` | unset | Netscape cookie file for age/login-gated posts |
+| `PYTHON` | `python3` | Python used for `python3 -m yt_dlp` |
+| `FFPROBE_PATH` | `ffprobe` | Absolute path to ffprobe |
+
+## How it works
+
+1. `POST /api/info` validates the URL, runs `yt-dlp --dump-single-json`, then
+   normalises the format list in `src/media.js`. `src/probe.js` asks `ffprobe`
+   for dimensions when an extractor omits them.
+2. The browser renders quality rows and audio details. Direct URLs point at the
+   platform's own CDN stream.
+3. `POST /api/downloads` starts a job and returns an ID. `GET
+   /api/downloads/:id` reports progress; `GET /api/downloads/:id/file` streams
+   the finished file and deletes the temp directory.
+
+### API
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Engine version and download stats |
+| `POST` | `/api/info` | `{ "url": "..." }` → normalised media |
+| `POST` | `/api/downloads` | `{ "url", "type": "video"\|"audio", "quality": 720 }` |
+| `GET` | `/api/downloads/:id` | Job status and progress |
+| `GET` | `/api/downloads/:id/file` | Download the finished file |
+
+## Platform notes
+
+- **YouTube** works without cookies for most public videos. Age-restricted or
+  bot-checked videos may need `YTDLP_COOKIES`.
+- **Instagram** public reels and posts usually work; private posts do not.
+- **Facebook** public videos work, but some posts require login.
+- **TikTok** frequently uses browser verification. If yt-dlp reports a blocked
+  request, try again later or from another network. Installing `curl_cffi`
+  (`python3 -m pip install --user curl_cffi`) enables browser impersonation and
+  improves reliability.
+- **Telegram** public `t.me/channel/post` links work. Multi-video posts are
+  rejected; paste a link to a single video post.
+- **Pinterest** video pins work, including regional domains.
+
+Direct URLs are short-lived CDN links. Use them soon after fetching; if one
+expires, fetch the link again.
+
+Only download content you have the right to save. The app is intended for
+personal, lawful use.
+
+## Tests
+
+```bash
+npm test
+```
+
+Unit tests cover URL validation and media normalisation. End-to-end checks
+against live platforms depend on their availability and are not part of the
+test suite.
+
+## License
+
+MIT

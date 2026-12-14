@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="ClipNest saves public videos and audio from YouTube, Instagram, Facebook, TikTok, Telegram, and Pinterest. No API keys, no sign-in."
+    />
+    <meta name="theme-color" content="#080a0e" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ClipNest" />
+    <title>ClipNest — Save video & audio from anywhere</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#lookup-input">Skip to the link field</a>
+    <div class="ambient" aria-hidden="true">
+      <span class="ambient-orb ambient-orb--lime"></span>
+      <span class="ambient-orb ambient-orb--coral"></span>
+      <span class="ambient-grid"></span>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="ClipNest home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M8 6.8v10.4c0 .9 1 1.5 1.8 1L18 13a1.2 1.2 0 0 0 0-2L9.8 5.8c-.8-.5-1.8.1-1.8 1Z" fill="currentColor" />
+            <path d="M5 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span>ClipNest</span>
+      </a>
+      <div class="header-badge">
+        <span class="status-dot" aria-hidden="true"></span>
+        No API keys. Ever.
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> Six platforms. One clean link.</p>
+          <h1 id="hero-title">Every video.<br /><em>Yours to keep.</em></h1>
+          <p class="lede">
+            Grab public videos and audio in the quality you need — in your browser,
+            without accounts, API keys, or a dozen sketchy tabs.
+          </p>
+
+          <form class="lookup" id="lookup-form" novalidate>
+            <label class="sr-only" for="lookup-input">Paste a video link</label>
+            <div class="lookup-shell">
+              <span class="input-platform" id="input-platform" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M10.4 13.6a3.7 3.7 0 0 0 5.2 0l2.7-2.7A3.7 3.7 0 0 0 13.1 5.7l-1.5 1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M13.6 10.4a3.7 3.7 0 0 0-5.2 0l-2.7 2.7a3.7 3.7 0 0 0 5.2 5.2l1.5-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </span>
+              <input
+                id="lookup-input"
+                name="url"
+                type="url"
+                inputmode="url"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Paste a YouTube, Instagram, TikTok link…"
+                required
+              />
+              <button class="paste-button" id="paste-button" type="button">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="8" y="8" width="11" height="12" rx="2.2" stroke="currentColor" stroke-width="1.7" />
+                  <path d="M16 8V6.2A2.2 2.2 0 0 0 13.8 4H6.2A2.2 2.2 0 0 0 4 6.2v8.6A2.2 2.2 0 0 0 6.2 17H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                </svg>
+                <span>Paste</span>
+              </button>
+            </div>
+            <button class="fetch-button" id="fetch-button" type="submit">
+              <span class="fetch-button-label">Fetch media</span>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </form>
+
+          <div class="platform-strip" id="platform-strip" aria-label="Supported platforms"></div>
+          <p class="fine-print">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3.5 5 6.4v5.1c0 4.2 2.9 7.4 7 8.9 4.1-1.5 7-4.7 7-8.9V6.4L12 3.5Z" stroke="currentColor" stroke-width="1.6" />
+              <path d="m9.4 11.8 1.8 1.8 3.6-3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Public links only. Nothing is stored after your download is ready.
+          </p>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orbit-ring orbit-ring--one"></div>
+          <div class="orbit-ring orbit-ring--two"></div>
+          <div class="floating-chip floating-chip--top">
+            <span class="chip-icon chip-icon--lime">
+              <svg viewBox="0 0 24 24" fill="none"><path d="m7 12 3.1 3.1L17 7.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </span>
+            <span>1080p ready</span>
+          </div>
+          <div class="mock-card">
+            <div class="mock-thumb">
+              <span class="mock-camera"></span>
+              <div class="mock-play">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M9 7.5v9c0 .8.9 1.3 1.6.9l7-4.5a1.1 1.1 0 0 0 0-1.8l-7-4.5c-.7-.4-1.6.1-1.6.9Z" fill="currentColor" /></svg>
+              </div>
+              <span class="mock-duration">04:12</span>
+              <span class="mock-source">YouTube</span>
+            </div>
+            <div class="mock-body">
+              <span class="mock-kicker">NOW READY</span>
+              <span class="mock-line mock-line--title"></span>
+              <span class="mock-line mock-line--sub"></span>
+              <div class="mock-quality-row">
+                <span class="mock-quality">1080p</span>
+                <span class="mock-quality">720p</span>
+                <span class="mock-quality">MP3</span>
+              </div>
+            </div>
+          </div>
+          <div class="floating-chip floating-chip--bottom">
+            <span class="chip-icon chip-icon--coral">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M9 17V7l8-2v10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><circle cx="6.8" cy="17.2" r="2.4" stroke="currentColor" stroke-width="1.7" /><circle cx="14.8" cy="15.2" r="2.4" stroke="currentColor" stroke-width="1.7" /></svg>
+            </span>
+            <span>Audio, separated</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="status-region" id="status-region" aria-live="polite" hidden>
+        <div class="loading-card" id="loading-card" hidden>
+          <div class="loading-orbit" aria-hidden="true"><span></span></div>
+          <div>
+            <p class="loading-title">Reading the link…</p>
+            <p class="loading-sub">Checking streams, thumbnails, and available qualities.</p>
+          </div>
+          <div class="loading-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="error-card" id="error-card" hidden>
+          <span class="error-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8" />
+              <path d="M12 7.8v5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              <circle cx="12" cy="16.2" r="1" fill="currentColor" />
+            </svg>
+          </span>
+          <div class="error-copy">
+            <p class="error-title">That link didn’t open</p>
+            <p class="error-message" id="error-message">Please check the link and try again.</p>
+          </div>
+          <button class="error-retry" id="error-retry" type="button">Try another link</button>
+        </div>
+      </section>
+
+      <section class="result" id="result" aria-label="Media download options" hidden>
+        <article class="media-card">
+          <div class="media-thumb" id="media-thumb">
+            <img id="media-thumbnail" alt="" loading="eager" referrerpolicy="no-referrer" />
+            <div class="media-thumb-fallback" id="media-thumb-fallback" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3.5" y="5" width="17" height="14" rx="3" stroke="currentColor" stroke-width="1.6" />
+                <path d="m7.5 16 3.6-4 2.4 2.6 1.9-2.1 2.6 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="9" cy="9.3" r="1.2" fill="currentColor" />
+              </svg>
+              <span>Thumbnail preview</span>
+            </div>
+            <div class="media-thumb-top">
+              <span class="source-pill" id="source-pill"></span>
+              <span class="duration-pill" id="duration-pill"></span>
+            </div>
+            <div class="media-thumb-bottom">
+              <span class="thumb-gradient"></span>
+              <span class="thumb-caption">Preview</span>
+            </div>
+          </div>
+
+          <div class="media-info">
+            <div class="media-meta">
+              <span id="uploader-text">Public media</span>
+              <span class="meta-dot" aria-hidden="true"></span>
+              <a id="source-link" href="#" target="_blank" rel="noopener noreferrer">Open original</a>
+            </div>
+
+            <div class="copy-field copy-field--title">
+              <div class="copy-field-head">
+                <span class="copy-label">Title</span>
+                <button class="copy-icon-button" id="copy-title" type="button" aria-label="Copy title">
+                  <svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="11" height="12" rx="2.2" stroke="currentColor" stroke-width="1.7" /><path d="M16 8V6.2A2.2 2.2 0 0 0 13.8 4H6.2A2.2 2.2 0 0 0 4 6.2v8.6A2.2 2.2 0 0 0 6.2 17H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+                  <span class="sr-only">Copy title</span>
+                </button>
+              </div>
+              <p class="copy-text copy-text--title" id="title-text"></p>
+            </div>
+
+            <div class="copy-field copy-field--description">
+              <div class="copy-field-head">
+                <span class="copy-label">Description</span>
+                <div class="copy-field-tools">
+                  <button class="text-button" id="description-toggle" type="button" hidden>Show more</button>
+                  <button class="copy-icon-button" id="copy-description" type="button" aria-label="Copy description">
+                    <svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="11" height="12" rx="2.2" stroke="currentColor" stroke-width="1.7" /><path d="M16 8V6.2A2.2 2.2 0 0 0 13.8 4H6.2A2.2 2.2 0 0 0 4 6.2v8.6A2.2 2.2 0 0 0 6.2 17H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+                    <span class="sr-only">Copy description</span>
+                  </button>
+                </div>
+              </div>
+              <p class="copy-text copy-text--description" id="description-text"></p>
+            </div>
+          </div>
+        </article>
+
+        <section class="panel quality-panel" aria-labelledby="quality-heading">
+          <div class="panel-head">
+            <div>
+              <p class="kicker">Download video</p>
+              <h2 id="quality-heading">Pick a quality</h2>
+            </div>
+            <span class="count-pill" id="quality-count"></span>
+          </div>
+          <p class="panel-note">
+            “Direct URL” gives you the stream link. “Download” prepares a playable file
+            and merges audio when the source splits them.
+          </p>
+          <div class="quality-list" id="quality-list"></div>
+        </section>
+
+        <section class="panel audio-panel" aria-labelledby="audio-heading">
+          <div class="audio-art" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="audio-copy">
+            <p class="kicker">Audio only</p>
+            <h2 id="audio-heading">Save the sound</h2>
+            <p class="audio-meta" id="audio-meta">Checking audio streams…</p>
+          </div>
+          <div class="audio-actions" id="audio-actions">
+            <button class="button button--ghost" id="audio-direct" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10.5 13.5a3.3 3.3 0 0 0 4.7 0l2.2-2.2a3.3 3.3 0 0 0-4.7-4.7L11.5 7.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /><path d="M13.5 10.5a3.3 3.3 0 0 0-4.7 0l-2.2 2.2a3.3 3.3 0 0 0 4.7 4.7l1.2-1.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+              Direct URL
+            </button>
+            <button class="button button--solid" id="audio-download" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              Download MP3
+            </button>
+          </div>
+          <p class="audio-note" id="audio-note"></p>
+        </section>
+      </section>
+
+      <section class="features" aria-label="Why ClipNest">
+        <article class="feature">
+          <span class="feature-number">01</span>
+          <span class="feature-icon feature-icon--lime" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M13 3 5 13.5h5.2L10 21l8-10.5h-5.2L13 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /></svg>
+          </span>
+          <h3>No API keys</h3>
+          <p>Powered by the open-source yt-dlp engine — no third-party quota or key to expire.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-number">02</span>
+          <span class="feature-icon feature-icon--coral" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="3.5" width="14" height="17" rx="3" stroke="currentColor" stroke-width="1.7" /><path d="M9 8h6M9 12h6M9 16h3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+          </span>
+          <h3>Every detail, copyable</h3>
+          <p>Pull the exact title, description, direct stream links, and audio without retyping.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-number">03</span>
+          <span class="feature-icon feature-icon--blue" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M8 3.5h8a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3Z" stroke="currentColor" stroke-width="1.7" /><path d="M10 17.5h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+          </span>
+          <h3>Small screen first</h3>
+          <p>Thumb-friendly controls, readable type, and no fiddly hover menus on mobile.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <span class="brand-mark brand-mark--small" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M8 6.8v10.4c0 .9 1 1.5 1.8 1L18 13a1.2 1.2 0 0 0 0-2L9.8 5.8c-.8-.5-1.8.1-1.8 1Z" fill="currentColor" /><path d="M5 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </span>
+        <span>ClipNest</span>
+      </div>
+      <p>Download only media you own or have permission to use. Respect each platform’s terms.</p>
+      <span class="footer-engine" id="engine-status">Open-source engine</span>
+    </footer>
+
+    <div class="download-tray" id="download-tray" role="status" aria-live="polite" hidden>
+      <div class="tray-main">
+        <span class="tray-status-icon" id="tray-status-icon" aria-hidden="true">
+          <span class="mini-spinner"></span>
+        </span>
+        <div class="tray-copy">
+          <strong id="tray-title">Preparing download</strong>
+          <span id="tray-status">Contacting the platform…</span>
+        </div>
+        <a class="tray-save" id="tray-save" href="#" download hidden>Save file</a>
+        <button class="tray-close" id="tray-close" type="button" aria-label="Dismiss download status">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <progress class="tray-progress" id="tray-progress" max="100" value="0"></progress>
+    </div>
+
+    <dialog class="direct-dialog" id="direct-dialog" aria-labelledby="direct-title">
+      <div class="dialog-head">
+        <div>
+          <p class="kicker" id="direct-kicker">Direct stream</p>
+          <h2 id="direct-title">Direct URL</h2>
+        </div>
+        <button class="dialog-close" id="direct-close" type="button" aria-label="Close direct URL dialog">
+          <svg viewBox="0 0 24 24" fill="none"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>
+        </button>
+      </div>
+      <p class="dialog-note" id="direct-note">
+        This is the raw stream link from the platform. It may expire after a few hours.
+      </p>
+      <label class="dialog-label" for="direct-url">Direct URL</label>
+      <textarea class="direct-url" id="direct-url" rows="3" readonly spellcheck="false"></textarea>
+      <div class="dialog-actions">
+        <button class="button button--solid" id="direct-copy" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2.2" stroke="currentColor" stroke-width="1.7" /><path d="M16 8V6.2A2.2 2.2 0 0 0 13.8 4H6.2A2.2 2.2 0 0 0 4 6.2v8.6A2.2 2.2 0 0 0 6.2 17H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+          Copy link
+        </button>
+        <a class="button button--ghost" id="direct-open" href="#" target="_blank" rel="noopener noreferrer">
+          Open stream
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /><path d="M18 14v3.5a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2H10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
+        </a>
+      </div>
+      <p class="dialog-warning" id="direct-warning"></p>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
