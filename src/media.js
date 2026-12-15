@@ -55,8 +55,8 @@ function hasAudio(format) {
   if (!format) return false;
   if (format.acodec === 'none') return false;
   if (format.acodec) return true;
-  // Telegram and some Facebook formats omit acodec entirely but are
-  // progressive MP4s with audio. Explicit video-only streams normally have
+  // Some extractors (Snapchat, older Facebook posts) omit acodec entirely but
+  // are progressive MP4s with audio. Explicit video-only streams normally have
   // acodec === 'none', which is handled above.
   if (!format.vcodec) {
     return PLAYABLE_VIDEO_EXTENSIONS.has(String(format.ext || '').toLowerCase());
@@ -151,23 +151,22 @@ export function normaliseMedia(info, sourceUrl) {
 
   const qualityEntries = QUALITIES.map((quality) => [quality, selectedByQuality.get(quality) ?? null]);
 
-  // A few extractors (notably older Telegram posts) expose just one stream
-  // without a resolution. Keep that media downloadable under a "Source" row
-  // rather than pretending it has a specific standard quality.
-  if (!selectedByQuality.size) {
-    const fallback = formats
-      .filter(
-        (format) =>
-          hasVideo(format) &&
-          httpUrl(format.url) &&
-          PLAYABLE_VIDEO_EXTENSIONS.has(String(format.ext || '').toLowerCase()),
-      )
-      .sort((a, b) => scoreVideoFormat(b) - scoreVideoFormat(a))[0];
+  // Some extractors expose extra streams whose resolution is between the
+  // standard rows (for example TikTok's 576p H.264 backup). Offer the best one
+  // as a "Source" row so users still have a broadly compatible option.
+  const leftover = formats
+    .filter(
+      (format) =>
+        hasVideo(format) &&
+        httpUrl(format.url) &&
+        qualityForFormat(format) == null &&
+        PLAYABLE_VIDEO_EXTENSIONS.has(String(format.ext || '').toLowerCase()),
+    )
+    .sort((a, b) => scoreVideoFormat(b) - scoreVideoFormat(a))[0];
 
-    if (fallback) {
-      selectedByQuality.set(0, fallback);
-      qualityEntries.push([0, fallback]);
-    }
+  if (leftover) {
+    selectedByQuality.set(0, leftover);
+    qualityEntries.push([0, leftover]);
   }
 
   const qualities = qualityEntries.map(([quality, format]) => {
@@ -230,6 +229,13 @@ export function normaliseMedia(info, sourceUrl) {
     _qualityFormats: Object.fromEntries(
       [...selectedByQuality.entries()].map(([quality, format]) => [quality, format.format_id]),
     ),
+    _qualityUrls: info._direct
+      ? Object.fromEntries(
+          [...selectedByQuality.entries()].map(([quality, format]) => [quality, httpUrl(format.url)]),
+        )
+      : undefined,
+    _direct: Boolean(info._direct),
+    _directAudioUrl: httpUrl(info._directAudioUrl),
     _bestAudioFormatId: bestAudio?.format_id ?? null,
     _bestAudioOnlyFormatId: bestAudioOnly?.format_id ?? null,
   };
@@ -243,6 +249,9 @@ export function publicMedia(media) {
     ...media,
     qualities: media.qualities.map(({ _formatId, ...quality }) => quality),
     _qualityFormats: undefined,
+    _qualityUrls: undefined,
+    _direct: undefined,
+    _directAudioUrl: undefined,
     _bestAudioFormatId: undefined,
     _bestAudioOnlyFormatId: undefined,
   };

@@ -93,9 +93,9 @@ function probe(url, headers) {
 }
 
 /**
- * Telegram and some Facebook formats omit width/height from yt-dlp's metadata.
- * When there is no usable standard quality, ask ffprobe for the dimensions so
- * the UI can still present accurate quality choices.
+ * Some extractors and direct-media fallbacks omit width/height from their
+ * metadata. When there is no usable standard quality, ask ffprobe for the
+ * dimensions so the UI can still present accurate quality choices.
  */
 export async function probeMissingDimensions(info) {
   const formats = Array.isArray(info?.formats) ? info.formats : [];

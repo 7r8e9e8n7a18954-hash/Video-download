@@ -1,7 +1,7 @@
 {
   "name": "ClipNest — Video & Audio Downloader",
   "short_name": "ClipNest",
-  "description": "Save public videos and audio from YouTube, Instagram, Facebook, TikTok, Telegram, and Pinterest.",
+  "description": "Save public videos and audio from YouTube, Instagram, Facebook, TikTok, Snapchat, and Pinterest.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -20,9 +20,9 @@ const PLATFORMS = [
     hosts: ['tiktok.com'],
   },
   {
-    key: 'telegram',
-    label: 'Telegram',
-    hosts: ['t.me', 'telegram.me', 'telegram.dog'],
+    key: 'snapchat',
+    label: 'Snapchat',
+    hosts: ['snapchat.com'],
   },
   {
     key: 'pinterest',
@@ -77,7 +77,7 @@ export function parseSupportedUrl(value) {
 
   if (!platform) {
     throw new Error(
-      'Use a link from YouTube, Instagram, Facebook, TikTok, Telegram, or Pinterest.',
+      'Use a link from YouTube, Instagram, Facebook, TikTok, Snapchat, or Pinterest.',
     );
   }
 

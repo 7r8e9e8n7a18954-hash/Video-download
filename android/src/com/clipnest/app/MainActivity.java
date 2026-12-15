@@ -538,9 +538,9 @@ public class MainActivity extends Activity {
 
     private void showAbout() {
         new AlertDialog.Builder(this)
-                .setTitle("ClipNest 1.0")
+                .setTitle("ClipNest 1.1")
                 .setMessage("Save video and audio from YouTube, Instagram, Facebook, "
-                        + "TikTok, Telegram, and Pinterest.\n\n"
+                        + "TikTok, Snapchat, and Pinterest.\n\n"
                         + "Downloads are prepared by your ClipNest server. "
                         + "Keep the server running while downloading.\n\nServer:\n" + serverUrl)
                 .setPositiveButton("OK", null)

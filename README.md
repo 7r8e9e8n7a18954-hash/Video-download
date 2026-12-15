@@ -1,7 +1,7 @@
 # ClipNest
 
 A mobile-friendly web app for saving video and audio from YouTube, Instagram,
-Facebook, TikTok, Telegram, and Pinterest. It is powered by the
+Facebook, TikTok, Snapchat, and Pinterest. It is powered by the
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) command-line engine and `ffmpeg`, so
 it needs **no API keys** and makes no calls to paid media APIs.
 
@@ -13,8 +13,9 @@ it needs **no API keys** and makes no calls to paid media APIs.
 - Paste a link and get a thumbnail, title, description, duration, and uploader.
 - Copy the title or description with one tap.
 - Six video quality rows: **1080p, 720p, 480p, 360p, 240p, 144p**. Unsupported
-  qualities are shown as unavailable, and media without a standard resolution
-  gets a **Source** row.
+  qualities are shown as unavailable. Extra streams that do not match a standard
+  size (TikTok backups, Snapchat Spotlight, 4K YouTube) get a **Source** row with
+  their real resolution, so nothing available is hidden.
 - Every available quality has both a **direct stream URL** (copy/open) and a
   **download** button that merges video + audio into an MP4 on the server.
 - Audio panel with a **direct audio URL** and an **MP3 download**.
@@ -131,8 +132,10 @@ node --env-file=.env server.js
 ## How it works
 
 1. `POST /api/info` validates the URL, runs `yt-dlp --dump-single-json`, then
-   normalises the format list in `src/media.js`. `src/probe.js` asks `ffprobe`
-   for dimensions when an extractor omits them.
+   normalises the format list in `src/media.js`. Snapchat links are read from
+   their public page metadata and TikTok has a mirror fallback, both in
+   `src/fallbacks.js`. `src/probe.js` asks `ffprobe` for dimensions when an
+   extractor omits them.
 2. The browser renders quality rows and audio details. Direct URLs point at the
    platform's own CDN stream.
 3. `POST /api/downloads` starts a job and returns an ID. `GET
@@ -151,19 +154,21 @@ node --env-file=.env server.js
 
 ## Platform notes
 
-- **YouTube** works without cookies for most public videos. Age-restricted or
-  bot-checked videos may need `YTDLP_COOKIES`. Verified: 1080p, 144p, and MP3.
+- **YouTube** works without cookies for most public videos. If YouTube asks for
+  a sign-in, the server automatically retries with alternate player clients.
+  Age-restricted or heavily bot-checked videos may still need `YTDLP_COOKIES`.
+  Verified: 1080p, 4K Source, 144p, and MP3.
 - **Instagram** public reels and posts usually work; private posts do not.
   Verified: 720p download.
 - **Facebook** public videos work, but some posts require login. Verified: 720p
   download.
-- **TikTok** frequently uses browser verification. If yt-dlp reports a blocked
-  request, try again later or from another network. Installing `curl_cffi`
-  (`python3 -m pip install --user curl_cffi`) enables browser impersonation and
-  improves reliability. TikTok blocked this development server's datacenter IP
-  during testing, so test a public link from your own network.
-- **Telegram** public `t.me/channel/post` links work. Multi-video posts are
-  rejected; paste a link to a single video post. Verified: 480p download.
+- **TikTok** posts work through yt-dlp when it can read them; when TikTok
+  answers with a browser check, the server automatically uses a public TikTok
+  mirror and downloads the unwatermarked MP4. Photo slideshows are not videos
+  and are rejected.
+- **Snapchat** Spotlight links (`snapchat.com/spotlight/...`) work. The server
+  reads the public page metadata and downloads the MP4 directly. Private or
+  expired snaps cannot be downloaded.
 - **Pinterest** video pins work, including regional domains. Verified: 360p
   download.
 

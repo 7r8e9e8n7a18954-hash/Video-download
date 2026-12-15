@@ -13,8 +13,8 @@ test('recognises every supported platform', () => {
     ['https://fb.watch/abc123/', 'facebook'],
     ['https://fb.com/abc123', 'facebook'],
     ['https://www.tiktok.com/@user/video/123', 'tiktok'],
-    ['https://t.me/europa_press/613', 'telegram'],
-    ['https://telegram.me/europa_press/613', 'telegram'],
+    ['https://www.snapchat.com/spotlight/W7_EDlXWTBiXAEEniNoMPwAAYtest', 'snapchat'],
+    ['https://snapchat.com/@user/spotlight/W7_EDlXWTBiXAEEniNoMPwAAYtest', 'snapchat'],
     ['https://www.pinterest.com/pin/123/', 'pinterest'],
     ['https://pin.it/abc123', 'pinterest'],
     ['https://pinterest.co.uk/pin/123/', 'pinterest'],
@@ -29,7 +29,7 @@ test('returns a friendly platform label', () => {
   assert.equal(parseSupportedUrl('https://youtu.be/abc').platformLabel, 'YouTube');
   assert.deepEqual(
     PLATFORMS.map((platform) => platform.key),
-    ['youtube', 'instagram', 'facebook', 'tiktok', 'telegram', 'pinterest'],
+    ['youtube', 'instagram', 'facebook', 'tiktok', 'snapchat', 'pinterest'],
   );
 });
 

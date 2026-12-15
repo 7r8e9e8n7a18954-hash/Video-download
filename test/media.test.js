@@ -156,7 +156,7 @@ test('normaliseMedia rejects unsafe direct URLs', () => {
 
 test('normaliseMedia adds a Source row when no standard quality exists', () => {
   const info = {
-    title: 'Telegram clip',
+    title: 'Snapchat clip',
     duration: 61,
     formats: [
       {
@@ -168,7 +168,7 @@ test('normaliseMedia adds a Source row when no standard quality exists', () => {
     ],
   };
 
-  const media = normaliseMedia(info, 'https://t.me/example/1');
+  const media = normaliseMedia(info, 'https://www.snapchat.com/spotlight/W7_EDlXWTBiXAEEniNoMPwAAYtest');
   const source = media.qualities.at(-1);
   assert.equal(source.height, 0);
   assert.equal(source.label, 'Source');

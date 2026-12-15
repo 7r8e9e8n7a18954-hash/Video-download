@@ -366,8 +366,8 @@ main {
   color: #67e6e0;
 }
 
-.input-platform[data-platform="telegram"].is-detected {
-  color: #70bdf3;
+.input-platform[data-platform="snapchat"].is-detected {
+  color: #ffe14d;
 }
 
 .input-platform[data-platform="pinterest"].is-detected {
@@ -528,8 +528,8 @@ main {
   color: #67e6e0;
 }
 
-.platform-chip[data-platform="telegram"] .platform-color {
-  color: #70bdf3;
+.platform-chip[data-platform="snapchat"] .platform-color {
+  color: #ffe14d;
 }
 
 .platform-chip[data-platform="pinterest"] .platform-color {
@@ -1071,8 +1071,8 @@ main {
   color: #67e6e0;
 }
 
-.source-pill[data-platform="telegram"] svg {
-  color: #70bdf3;
+.source-pill[data-platform="snapchat"] svg {
+  color: #ffe14d;
 }
 
 .source-pill[data-platform="pinterest"] svg {

@@ -7,8 +7,8 @@ const PLATFORM_ICONS = {
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13.8 21v-8h2.8l.4-3.2h-3.2V7.9c0-.9.3-1.6 1.7-1.6h1.7V3.5c-.3 0-1.4-.1-2.6-.1-2.6 0-4.4 1.6-4.4 4.4v2h-2.9V13h2.9v8h3.6Z" fill="currentColor"/></svg>',
   tiktok:
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.2 3.5c.4 2 1.7 3.3 3.8 3.5v3c-1.5 0-2.8-.4-3.9-1.2v5.6a5.2 5.2 0 1 1-4.5-5.2v3.1a2.2 2.2 0 1 0 1.5 2.1V3.5h3.1Z" fill="currentColor"/></svg>',
-  telegram:
-    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.6 4.1 3.9 10.5c-1.1.4-1 1.4-.1 1.7l4 1.2 1.5 4.6c.2.7.6.9 1.2.4l2.3-1.8 4.1 3c.8.5 1.3.2 1.5-.7l2.8-13c.2-.9-.3-1.3-1.1-.9l.5-.9Z" fill="currentColor" opacity=".9"/><path d="m9.3 13.4 8.4-5.2-6.8 6.5-.3 3" stroke="#121720" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  snapchat:
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.3c-2.9 0-5 2.2-5 5.1 0 .8.1 1.6.3 2.3-.4.2-.8.3-1.1.1-.5-.2-.9.1-.9.6 0 .6.5 1.1 1.4 1.5-.2.4-.6.8-1.2 1-.5.1-.6.5-.3.9.4.6 1.4 1 2.2 1.1.2.4.4.8.8.9.5.2 1.3-.2 2-.2.4 0 .7.4 1 .8.4.5.8.9 1.5.9s1.1-.4 1.5-.9c.3-.4.6-.8 1-.8.7 0 1.5.4 2 .2.4-.1.6-.5.8-.9.8-.1 1.8-.5 2.2-1.1.3-.4.2-.8-.3-.9-.6-.2-1-.6-1.2-1 .9-.4 1.4-.9 1.4-1.5 0-.5-.4-.8-.9-.6-.3.2-.7.1-1.1-.1.2-.7.3-1.5.3-2.3 0-2.9-2.1-5.1-5-5.1Z" fill="currentColor"/><circle cx="10" cy="8.5" r=".9" fill="#121720"/><circle cx="14" cy="8.5" r=".9" fill="#121720"/><path d="M10.4 11.2c.5.4 1 .6 1.6.6s1.1-.2 1.6-.6" stroke="#121720" stroke-width=".9" stroke-linecap="round"/></svg>',
   pinterest:
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12.2 3.5a8.6 8.6 0 0 0-3.1 16.6c-.1-1-.1-2.5.2-3.6l1-4.2s-.3-.5-.3-1.3c0-1.2.7-2.1 1.6-2.1.8 0 1.1.6 1.1 1.3 0 .8-.5 2-.8 3.1-.2 1 .5 1.7 1.4 1.7 1.7 0 3-1.8 3-4.4 0-2.3-1.6-3.9-4-3.9-2.7 0-4.3 2-4.3 4.1 0 .8.3 1.7.7 2.2.1.1.1.2.1.3l-.3 1.1c0 .2-.2.2-.4.1-1.1-.5-1.8-2.2-1.8-3.5 0-2.9 2.1-5.6 6.1-5.6 3.2 0 5.7 2.3 5.7 5.4 0 3.2-2 5.8-4.8 5.8-1 0-1.9-.5-2.2-1.1l-.6 2.3c-.2.8-.8 1.9-1.2 2.5a8.6 8.6 0 1 0 3.9-16.4Z" fill="currentColor"/></svg>',
 };
@@ -18,7 +18,7 @@ const PLATFORM_META = [
   { key: 'instagram', label: 'Instagram' },
   { key: 'facebook', label: 'Facebook' },
   { key: 'tiktok', label: 'TikTok' },
-  { key: 'telegram', label: 'Telegram' },
+  { key: 'snapchat', label: 'Snapchat' },
   { key: 'pinterest', label: 'Pinterest' },
 ];
 
@@ -119,7 +119,7 @@ function detectPlatform(value) {
   if (isHost('instagram.com') || isHost('instagr.am')) return 'instagram';
   if (isHost('facebook.com') || isHost('fb.watch') || isHost('fb.com')) return 'facebook';
   if (isHost('tiktok.com')) return 'tiktok';
-  if (isHost('t.me') || isHost('telegram.me') || isHost('telegram.dog')) return 'telegram';
+  if (isHost('snapchat.com')) return 'snapchat';
   if (isHost('pinterest.com') || isHost('pin.it') || /(^|\.)pinterest\.[a-z]{2,3}(\.[a-z]{2})?$/i.test(host)) {
     return 'pinterest';
   }
