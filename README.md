@@ -71,6 +71,12 @@ Downloads folder or notification shade.
 Use the **⋮ → Change server URL** menu inside the app if your ClipNest server
 address changes. The default points at the public Codespaces preview.
 
+On the first visit, GitHub may show a **“You are about to access a development
+port served by someone's codespace”** notice. Tap **Continue** once; it is shown
+once per Codespaces session. The app has been smoke-tested on Android 15:
+metadata lookup, all six YouTube qualities, and a merged 1080p MP4 download all
+work end to end.
+
 To rebuild the APK from source:
 
 ```bash
@@ -146,16 +152,20 @@ node --env-file=.env server.js
 ## Platform notes
 
 - **YouTube** works without cookies for most public videos. Age-restricted or
-  bot-checked videos may need `YTDLP_COOKIES`.
+  bot-checked videos may need `YTDLP_COOKIES`. Verified: 1080p, 144p, and MP3.
 - **Instagram** public reels and posts usually work; private posts do not.
-- **Facebook** public videos work, but some posts require login.
+  Verified: 720p download.
+- **Facebook** public videos work, but some posts require login. Verified: 720p
+  download.
 - **TikTok** frequently uses browser verification. If yt-dlp reports a blocked
   request, try again later or from another network. Installing `curl_cffi`
   (`python3 -m pip install --user curl_cffi`) enables browser impersonation and
-  improves reliability.
+  improves reliability. TikTok blocked this development server's datacenter IP
+  during testing, so test a public link from your own network.
 - **Telegram** public `t.me/channel/post` links work. Multi-video posts are
-  rejected; paste a link to a single video post.
-- **Pinterest** video pins work, including regional domains.
+  rejected; paste a link to a single video post. Verified: 480p download.
+- **Pinterest** video pins work, including regional domains. Verified: 360p
+  download.
 
 Direct URLs are short-lived CDN links. Use them soon after fetching; if one
 expires, fetch the link again.
