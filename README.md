@@ -40,8 +40,45 @@ npm start
 ```
 
 Open <http://localhost:3000>. To preview from a phone on the same network, open
-the `Network:` URL printed at startup (for example
-`http://10.0.10.191:3000`).
+the `Network:` URL printed at startup.
+
+### Public preview in GitHub Codespaces
+
+A Codespace is only reachable from your phone if its forwarded port is public.
+From the Codespace terminal run:
+
+```bash
+PORT=3000 npm run expose
+```
+
+That prints a URL like
+`https://<codespace-name>-3000.app.github.dev`. Open that address on any device.
+The same URL is the default inside the Android app; use **⋮ → Change server
+URL** if it changes.
+
+Codespaces stop after a period of inactivity. When that happens, reopen the
+Codespace, run `npm start` (or `npm run expose` first), and the same public URL
+works again.
+
+### Android APK
+
+A signed WebView app is included at [`dist/ClipNest.apk`](dist/ClipNest.apk).
+Download it on an Android phone and install it (allow installs from your
+browser/file manager when prompted). The app opens the hosted ClipNest site and
+hands MP4/MP3 downloads to Android's DownloadManager, so files appear in your
+Downloads folder or notification shade.
+
+Use the **⋮ → Change server URL** menu inside the app if your ClipNest server
+address changes. The default points at the public Codespaces preview.
+
+To rebuild the APK from source:
+
+```bash
+npm run build:apk
+```
+
+This uses the Android SDK command-line tools directly (no Gradle/Android
+Studio). See [`android/build.sh`](android/build.sh) for the required packages.
 
 ### Manual setup
 
@@ -122,6 +159,15 @@ node --env-file=.env server.js
 
 Direct URLs are short-lived CDN links. Use them soon after fetching; if one
 expires, fetch the link again.
+
+### If the website will not open
+
+- Make sure the server is running: `npm start`.
+- In a Codespace, check the port is public: `npm run expose`.
+- A phone on the same Wi-Fi can use the `Network:` URL only while both devices
+  are on that network; use the public Codespaces URL otherwise.
+- If the page loads but a download fails, try a lower quality or fetch the link
+  again. Platforms occasionally expire CDN links or require a fresh session.
 
 Only download content you have the right to save. The app is intended for
 personal, lawful use.

@@ -8,7 +8,9 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test",
-    "setup": "bash scripts/setup.sh"
+    "setup": "bash scripts/setup.sh",
+    "expose": "bash scripts/expose.sh",
+    "build:apk": "bash android/build.sh"
   },
   "engines": {
     "node": ">=20"
