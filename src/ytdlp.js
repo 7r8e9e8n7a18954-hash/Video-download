@@ -796,7 +796,7 @@ export async function prepareDownload(media, { type, quality }, onProgress = () 
 
   args.push(media.sourceUrl);
 
-  return new Promise((resolve, reject) => {
+  const job = new Promise((resolve, reject) => {
     const child = spawn(binary.command, [...binary.prefix, '--ignore-config', ...args], {
       stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
@@ -903,6 +903,17 @@ export async function prepareDownload(media, { type, quality }, onProgress = () 
       finish();
     });
   });
+
+  try {
+    return await job;
+  } catch (error) {
+    if (media.platform !== 'youtube') throw error;
+
+    // Metadata may come from yt-dlp while YouTube still blocks the media CDN.
+    // Re-extract through pytubefix and download the same quality there.
+    onProgress({ percent: 0, stage: 'starting' });
+    return preparePythonDownload(media, { type, quality }, onProgress);
+  }
 }
 
 export async function removeDownloadTemp(directory) {
