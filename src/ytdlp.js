@@ -11,6 +11,7 @@ import { probeMissingDimensions } from './probe.js';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DOWNLOAD_ROOT = process.env.DOWNLOAD_DIR || join(tmpdir(), 'clipnest-downloads');
+const PYTHON_FALLBACK = join(ROOT, 'scripts', 'youtube_fallback.py');
 const MAX_METADATA_BYTES = 64 * 1024 * 1024;
 const METADATA_TIMEOUT_MS = Number(process.env.METADATA_TIMEOUT_MS) || 60_000;
 const DOWNLOAD_TIMEOUT_MS = Number(process.env.DOWNLOAD_TIMEOUT_MS) || 20 * 60_000;
@@ -274,6 +275,114 @@ async function readYouTubeInfo(url) {
   }
 }
 
+function runPythonFallback(args, { timeoutMs = METADATA_TIMEOUT_MS, onProgress } = {}) {
+  return new Promise((resolve, reject) => {
+    const command = process.env.PYTHON || 'python3';
+    const child = spawn(command, [PYTHON_FALLBACK, ...args], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+    });
+
+    const stdout = [];
+    const stderr = [];
+    let stderrBuffer = '';
+    let settled = false;
+
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      if (!settled) {
+        settled = true;
+        reject(new YtDlpError('The YouTube fallback took too long. Please try again.'));
+      }
+    }, timeoutMs);
+    timer.unref?.();
+
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      callback(value);
+    };
+
+    const handleStderrLine = (line) => {
+      const progress = /^PROGRESS\s+(\d+)\s+(\w+)/.exec(line.trim());
+      if (progress) {
+        onProgress?.({ percent: Number(progress[1]), stage: progress[2] });
+        return;
+      }
+      if (line.trim()) stderr.push(line);
+      if (stderr.length > 200) stderr.shift();
+    };
+
+    child.stdout.on('data', (chunk) => stdout.push(chunk));
+
+    child.stderr.on('data', (chunk) => {
+      stderrBuffer += chunk.toString('utf8');
+      const lines = stderrBuffer.split(/\r?\n/);
+      stderrBuffer = lines.pop() || '';
+      for (const line of lines) handleStderrLine(line);
+      if (stderrBuffer.length > 100_000) stderrBuffer = stderrBuffer.slice(-100_000);
+    });
+
+    child.on('error', (error) => {
+      finish(
+        reject,
+        new YtDlpError(
+          'The YouTube fallback could not start. Run “npm run setup” and restart the app.',
+          error.message,
+        ),
+      );
+    });
+
+    child.on('close', (code) => {
+      if (settled) return;
+      if (stderrBuffer) handleStderrLine(stderrBuffer);
+      const stdoutText = Buffer.concat(stdout).toString('utf8').trim();
+      let payload;
+      try {
+        payload = JSON.parse(stdoutText);
+      } catch {
+        finish(
+          reject,
+          new YtDlpError(
+            'The YouTube fallback returned an unreadable response. Please try again.',
+            stderr.join('\n'),
+          ),
+        );
+        return;
+      }
+
+      if (!payload?.ok) {
+        finish(
+          reject,
+          new YtDlpError(
+            payload?.error || 'The YouTube fallback failed. Please try again.',
+            payload?.details || stderr.join('\n'),
+          ),
+        );
+        return;
+      }
+
+      if (code !== 0) {
+        finish(
+          reject,
+          new YtDlpError('The YouTube fallback failed. Please try again.', stderr.join('\n')),
+        );
+        return;
+      }
+
+      finish(resolve, payload);
+    });
+  });
+}
+
+async function readPythonInfo(url) {
+  const payload = await runPythonFallback(['--url', url, '--mode', 'info'], {
+    timeoutMs: METADATA_TIMEOUT_MS,
+  });
+  return payload.info;
+}
+
 export async function extractInfo(url) {
   const { platform } = parseSupportedUrl(url);
 
@@ -288,7 +397,17 @@ export async function extractInfo(url) {
       );
     }
   } else if (platform === 'youtube') {
-    info = await readYouTubeInfo(url);
+    try {
+      info = await readYouTubeInfo(url);
+    } catch (error) {
+      // pytubefix uses different request signing and often succeeds when
+      // yt-dlp is told to sign in. Keep the original error if both fail.
+      try {
+        info = await readPythonInfo(url);
+      } catch {
+        throw error;
+      }
+    }
   } else {
     try {
       info = (await readYtDlpInfo(url)).info;
@@ -574,11 +693,63 @@ async function prepareDirectDownload(media, { type, quality }, onProgress) {
   }
 }
 
+function pythonQuality(media, quality) {
+  const exact = Number(quality) || 0;
+  if (exact > 0) return exact;
+
+  // Quality 0 means the "Source" row. Use its real short side so a 4K source
+  // still downloads at 2160p instead of falling back to 720p.
+  const sourceRow = (media.qualities || []).find(
+    (row) => Number(row.height) === 0 && typeof row.resolution === 'string',
+  );
+  const match = /(\d+)\s*[×x]\s*(\d+)/.exec(sourceRow?.resolution || '');
+  if (!match) return 0;
+  return Math.min(Number(match[1]), Number(match[2])) || 0;
+}
+
+async function preparePythonDownload(media, { type, quality }, onProgress) {
+  await mkdir(DOWNLOAD_ROOT, { recursive: true });
+  const tempDir = await mkdtemp(join(DOWNLOAD_ROOT, 'job-'));
+
+  const args = [
+    '--url',
+    media.sourceUrl,
+    '--mode',
+    type === 'audio' ? 'audio' : 'video',
+    '--output-dir',
+    tempDir,
+  ];
+  if (type !== 'audio') args.push('--quality', String(pythonQuality(media, quality)));
+
+  try {
+    const result = await runPythonFallback(args, {
+      timeoutMs: DOWNLOAD_TIMEOUT_MS,
+      onProgress,
+    });
+    return {
+      path: result.path,
+      directory: tempDir,
+      ext: result.ext,
+      mime: result.mime,
+      size: result.size,
+    };
+  } catch (error) {
+    await rm(tempDir, { recursive: true, force: true }).catch(() => {});
+    throw error instanceof YtDlpError
+      ? error
+      : new YtDlpError('The YouTube download failed. Please try again.', error.message);
+  }
+}
+
 /**
  * Download and (when needed) merge a stream into a temp file.
  * onProgress receives { percent, stage } updates from yt-dlp.
  */
 export async function prepareDownload(media, { type, quality }, onProgress = () => {}) {
+  if (media._pythonFallback) {
+    return preparePythonDownload(media, { type, quality }, onProgress);
+  }
+
   if (media._direct) {
     return prepareDirectDownload(media, { type, quality }, onProgress);
   }

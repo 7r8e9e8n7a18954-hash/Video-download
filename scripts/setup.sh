@@ -92,9 +92,26 @@ check_node() {
   info "Node.js $INFO"
 }
 
+install_pytubefix() {
+  if python3 -c 'import pytubefix' >/dev/null 2>&1; then
+    info "pytubefix already installed (YouTube fallback enabled)"
+    return
+  fi
+
+  if command -v python3 >/dev/null 2>&1; then
+    info "Installing pytubefix for the YouTube fallback"
+    python3 -m pip install --user -q -U pytubefix 2>/dev/null || \
+      python3 -m pip install --user -q -U --break-system-packages pytubefix || \
+      warn "Could not install pytubefix. YouTube will still use yt-dlp only."
+  else
+    warn "python3 is missing, so the pytubefix YouTube fallback is unavailable."
+  fi
+}
+
 check_node
 install_ffmpeg
 install_ytdlp
+install_pytubefix
 
 info "Installing npm dependencies"
 npm install

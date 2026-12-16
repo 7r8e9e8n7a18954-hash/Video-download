@@ -27,9 +27,10 @@ it needs **no API keys** and makes no calls to paid media APIs.
 ## Requirements
 
 - Node.js **20 or newer**
-- Python **3.10+** (for yt-dlp)
+- Python **3.10+** (for yt-dlp and the YouTube fallback)
 - `ffmpeg` and `ffprobe` on `PATH` (merging and audio conversion)
 - `yt-dlp` on `PATH` or at `~/.local/bin/yt-dlp` / `.tools/yt-dlp`
+- `pytubefix` (installed by `npm run setup`; used only when yt-dlp is blocked)
 
 ## Quick start
 
@@ -132,10 +133,12 @@ node --env-file=.env server.js
 ## How it works
 
 1. `POST /api/info` validates the URL, runs `yt-dlp --dump-single-json`, then
-   normalises the format list in `src/media.js`. Snapchat links are read from
-   their public page metadata and TikTok has a mirror fallback, both in
-   `src/fallbacks.js`. `src/probe.js` asks `ffprobe` for dimensions when an
-   extractor omits them.
+   normalises the format list in `src/media.js`. If YouTube blocks yt-dlp, a
+   Python fallback (`scripts/youtube_fallback.py`, powered by `pytubefix`)
+   extracts the same metadata with a different client and merges adaptive
+   streams with `ffmpeg`. Snapchat links are read from their public page
+   metadata and TikTok has a mirror fallback, both in `src/fallbacks.js`.
+   `src/probe.js` asks `ffprobe` for dimensions when an extractor omits them.
 2. The browser renders quality rows and audio details. Direct URLs point at the
    platform's own CDN stream.
 3. `POST /api/downloads` starts a job and returns an ID. `GET
@@ -154,10 +157,10 @@ node --env-file=.env server.js
 
 ## Platform notes
 
-- **YouTube** works without cookies for most public videos. If YouTube asks for
-  a sign-in, the server automatically retries with alternate player clients.
-  Age-restricted or heavily bot-checked videos may still need `YTDLP_COOKIES`.
-  Verified: 1080p, 4K Source, 144p, and MP3.
+- **YouTube** works without cookies for most public videos. The server tries
+  yt-dlp first, retries alternate player clients, then uses a Python
+  `pytubefix` fallback. Age-restricted or heavily bot-checked videos may still
+  need `YTDLP_COOKIES`. Verified: 1080p, 4K Source, 144p, and MP3.
 - **Instagram** public reels and posts usually work; private posts do not.
   Verified: 720p download.
 - **Facebook** public videos work, but some posts require login. Verified: 720p

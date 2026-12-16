@@ -235,6 +235,7 @@ export function normaliseMedia(info, sourceUrl) {
         )
       : undefined,
     _direct: Boolean(info._direct),
+    _pythonFallback: Boolean(info._pythonFallback),
     _directAudioUrl: httpUrl(info._directAudioUrl),
     _bestAudioFormatId: bestAudio?.format_id ?? null,
     _bestAudioOnlyFormatId: bestAudioOnly?.format_id ?? null,
@@ -251,6 +252,7 @@ export function publicMedia(media) {
     _qualityFormats: undefined,
     _qualityUrls: undefined,
     _direct: undefined,
+    _pythonFallback: undefined,
     _directAudioUrl: undefined,
     _bestAudioFormatId: undefined,
     _bestAudioOnlyFormatId: undefined,
